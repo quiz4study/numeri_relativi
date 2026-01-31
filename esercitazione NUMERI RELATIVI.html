@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Esercitazione Numeri Relativi - 20 Quesiti Casuali</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            options: {
+                renderActions: {
+                    addMenu: []
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        .option-card:hover { transform: translateY(-2px); transition: all 0.2s; }
+        .correct { background-color: #d1fae5 !important; border-color: #10b981 !important; color: #065f46 !important; }
+        .incorrect { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+        .MathJax { font-size: 1.15em !important; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen py-8 px-4 font-sans text-slate-800">
+    <div class="max-w-3xl mx-auto">
+        <!-- Header -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 mb-8 text-center">
+            <h1 class="text-3xl font-bold text-indigo-600 mb-2">Esercitazione Matematica</h1>
+            <p class="text-slate-500">20 Quesiti con risposte in ordine casuale</p>
+            <div id="progress-bar" class="w-full bg-slate-100 h-2 mt-6 rounded-full overflow-hidden">
+                <div id="progress-fill" class="bg-indigo-500 h-full w-0 transition-all duration-300"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="space-y-6">
+            <div id="question-card" class="bg-white rounded-2xl p-8 shadow-md border border-slate-200">
+                <div class="flex justify-between items-center mb-6">
+                    <span id="question-category" class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-xs font-semibold uppercase tracking-wider">Caricamento...</span>
+                    <span id="question-number" class="text-slate-400 font-medium text-sm">Domanda 0 di 20</span>
+                </div>
+                
+                <div id="question-text" class="text-2xl font-semibold mb-8 min-h-[3rem]"></div>
+                
+                <div id="options-grid" class="grid gap-4"></div>
+
+                <div id="feedback-area" class="mt-8 hidden p-6 rounded-xl border-2">
+                    <div class="flex items-center mb-2">
+                        <span id="feedback-icon" class="mr-2 text-2xl"></span>
+                        <p id="feedback-text" class="font-bold text-lg"></p>
+                    </div>
+                    <div id="rationale-text" class="text-md mb-6 leading-relaxed"></div>
+                    <button id="next-btn" class="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-all shadow-lg active:scale-[0.98]">
+                        Prossima Domanda
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Score Screen -->
+        <div id="score-screen" class="hidden bg-white rounded-2xl p-8 shadow-md border border-slate-200 text-center">
+            <h2 class="text-3xl font-bold mb-4">Esercitazione Terminata</h2>
+            <div class="text-7xl font-black text-indigo-600 mb-6" id="final-score">0/20</div>
+            <p id="score-message" class="text-lg text-slate-600 mb-8"></p>
+            <button onclick="location.reload()" class="px-10 py-4 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-colors">
+                Ricomincia Test
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                category: "Ordinamento (Interi)",
+                question: "Ordina in modo CRESCENTE i seguenti numeri interi: $ +4; -7; -2; 0; +1 $",
+                options: [
+                    { text: "$ -7 < -2 < 0 < +1 < +4 $", correct: true, rationale: "Sulla retta dei numeri, i negativi sono tanto più piccoli quanto più sono lontani dallo zero." },
+                    { text: "$ -2 < -7 < 0 < +1 < +4 $", correct: false, rationale: "Errore: $-7$ è più piccolo di $-2$ perché è più a sinistra sulla retta numerica." },
+                    { text: "$ 0 < -2 < -7 < +1 < +4 $", correct: false, rationale: "Lo zero è sempre maggiore di qualsiasi numero negativo." }
+                ]
+            },
+            {
+                category: "Ordinamento (Frazioni)",
+                question: "Quale sequenza ordina correttamente in modo CRESCENTE queste frazioni: $ -\\frac{3}{2}; +\\frac{1}{4}; -\\frac{1}{2}; 0; +\\frac{3}{4} $ ?",
+                options: [
+                    { text: "$ -\\frac{3}{2} < -\\frac{1}{2} < 0 < +\\frac{1}{4} < +\\frac{3}{4} $", correct: true, rationale: "In decimali: $-1,5 < -0,5 < 0 < 0,25 < 0,75$." },
+                    { text: "$ -\\frac{1}{2} < -\\frac{3}{2} < 0 < +\\frac{1}{4} < +\\frac{3}{4} $", correct: false, rationale: "$-1,5$ è minore di $-0,5$." },
+                    { text: "$ -\\frac{3}{2} < -\\frac{1}{2} < +\\frac{1}{4} < 0 < +\\frac{3}{4} $", correct: false, rationale: "Lo zero deve trovarsi tra i numeri negativi e quelli positivi." }
+                ]
+            },
+            {
+                category: "Somma Algebrica",
+                question: "Calcola: $ -\\frac{2}{3} + \\frac{1}{2} $",
+                options: [
+                    { text: "$ -\\frac{1}{6} $", correct: true, rationale: "m.c.m. 6: $\\frac{-4+3}{6} = -1/6$." },
+                    { text: "$ -\\frac{7}{6} $", correct: false, rationale: "Hai sommato i numeratori ignorando i segni diversi: $-4-3$ invece di $-4+3$." },
+                    { text: "$ -\\frac{3}{5} $", correct: false, rationale: "Non si sommano mai i denominatori tra loro!" }
+                ]
+            },
+            {
+                category: "Moltiplicazione",
+                question: "Esegui: $ \\left( -\\frac{4}{5} \\right) \\cdot \\left( -\\frac{15}{8} \\right) $",
+                options: [
+                    { text: "$ +\\frac{3}{2} $", correct: true, rationale: "(-) per (-) = (+). Semplificando: $\\frac{1}{1} \\cdot \\frac{3}{2}$." },
+                    { text: "$ +\\frac{2}{3} $", correct: false, rationale: "Hai invertito la frazione finale." },
+                    { text: "$ +\\frac{19}{13} $", correct: false, rationale: "Hai eseguito una somma errata invece di una moltiplicazione." }
+                ]
+            },
+            {
+                category: "Divisione",
+                question: "Risolvi: $ \\left( +\\frac{7}{3} \\right) : \\left( -\\frac{14}{9} \\right) $",
+                options: [
+                    { text: "$ -\\frac{3}{2} $", correct: true, rationale: "Si moltiplica per l'inverso: $\\frac{7}{3} \\cdot (-\\frac{9}{14}) = -3/2$." },
+                    { text: "$ -\\frac{2}{3} $", correct: false, rationale: "Semplificazione corretta, ma numeratore e denominatore scambiati." },
+                    { text: "$ -\\frac{98}{27} $", correct: false, rationale: "Hai moltiplicato senza invertire la seconda frazione." }
+                ]
+            },
+            {
+                category: "Potenze",
+                question: "Quanto fa $ \\left( -\\frac{2}{3} \\right)^3 $ ?",
+                options: [
+                    { text: "$ -\\frac{8}{27} $", correct: true, rationale: "Esponente dispari mantiene il meno. $2^3=8$ e $3^3=27$." },
+                    { text: "$ -\\frac{6}{9} $", correct: false, rationale: "Hai moltiplicato base per esponente." },
+                    { text: "$ -\\frac{4}{27} $", correct: false, rationale: "Hai fatto $2^2$ invece di $2^3$." }
+                ]
+            },
+            {
+                category: "Potenze",
+                question: "Risultato di $ (-5)^2 $ :",
+                options: [
+                    { text: "$ +25 $", correct: true, rationale: "Esponente pari = risultato positivo." },
+                    { text: "$ +10 $", correct: false, rationale: "Potenza non è moltiplicazione per 2." },
+                    { text: "$ +125 $", correct: false, rationale: "Hai calcolato $5^3$ invece di $5^2$." }
+                ]
+            },
+            {
+                category: "Esponente Negativo",
+                question: "Calcola $ \\left( -\\frac{1}{2} \\right)^{-4} $ :",
+                options: [
+                    { text: "$ +16 $", correct: true, rationale: "Inverti base: $(-2)^4 = 16$. Esponente pari = positivo." },
+                    { text: "$ +\\frac{1}{16} $", correct: false, rationale: "Hai dimenticato l'inversione della frazione." },
+                    { text: "$ +8 $", correct: false, rationale: "Calcolo della potenza errato." }
+                ]
+            },
+            {
+                category: "Proprietà Potenze",
+                question: "Semplifica $ \\left( -\\frac{3}{5} \\right)^7 : \\left( -\\frac{3}{5} \\right)^5 $ :",
+                options: [
+                    { text: "$ \\left( -\\frac{3}{5} \\right)^2 $", correct: true, rationale: "Quoziente di potenze: sottrazione esponenti ($7-5=2$)." },
+                    { text: "$ \\left( -\\frac{3}{5} \\right)^1 $", correct: false, rationale: "Sottrazione esponenti errata." },
+                    { text: "$ \\left( -\\frac{3}{5} \\right)^{35} $", correct: false, rationale: "Hai moltiplicato invece di sottrarre." }
+                ]
+            },
+            {
+                category: "Proprietà Potenze",
+                question: "Calcola $ [(-2)^3]^2 $ :",
+                options: [
+                    { text: "$ +64 $", correct: true, rationale: "Potenza di potenza: $3 \\cdot 2 = 6$. $(-2)^6 = 64$." },
+                    { text: "$ -64 $", correct: false, rationale: "Esponente pari (6) rende il segno positivo." },
+                    { text: "$ +32 $", correct: false, rationale: "Hai calcolato $2^5$ invece di $2^6$." }
+                ]
+            },
+            {
+                category: "Espressioni",
+                question: "Risolvi: $ -5 - 2 \\cdot (-3) $",
+                options: [
+                    { text: "$ +1 $", correct: true, rationale: "Moltiplicazione prima: $-2 \\cdot (-3) = +6$. Somma: $-5+6=1$." },
+                    { text: "$ -11 $", correct: false, rationale: "Hai dato precedenza alla sottrazione $-5-2$." },
+                    { text: "$ +21 $", correct: false, rationale: "Errori multipli di segno e precedenza." }
+                ]
+            },
+            {
+                category: "Frazioni Equivalenti",
+                question: "Quale frazione è uguale a $ -\\frac{12}{18} $ ?",
+                options: [
+                    { text: "$ -\\frac{2}{3} $", correct: true, rationale: "Dividendo entrambi per 6." },
+                    { text: "$ -\\frac{3}{4} $", correct: false, rationale: "Semplificazione non corretta." },
+                    { text: "$ -\\frac{4}{9} $", correct: false, rationale: "Hai diviso i termini per numeri diversi." }
+                ]
+            },
+            {
+                category: "Somma Algebrica",
+                question: "Risultato di $ -1 - ( -\\frac{1}{2} ) $ :",
+                options: [
+                    { text: "$ -\\frac{1}{2} $", correct: true, rationale: "$-1 + 0,5 = -0,5$." },
+                    { text: "$ -\\frac{3}{2} $", correct: false, rationale: "Hai sommato i moduli senza considerare il cambio segno." },
+                    { text: "$ 0 $", correct: false, rationale: "Calcolo errato." }
+                ]
+            },
+            {
+                category: "Potenze",
+                question: "Quanto vale $ (-1)^{101} $ ?",
+                options: [
+                    { text: "$ -1 $", correct: true, rationale: "Base $-1$ con esponente dispari resta $-1$." },
+                    { text: "$ +1 $", correct: false, rationale: "Esponente dispari non elimina il segno meno." },
+                    { text: "$ 0 $", correct: false, rationale: "Qualsiasi potenza di 1 non fa mai zero." }
+                ]
+            },
+            {
+                category: "Espressioni",
+                question: "Calcola $ ( -2 + 5 ) \\cdot ( -3 ) $ :",
+                options: [
+                    { text: "$ -9 $", correct: true, rationale: "Parentesi fa $+3$. Prodotto $3 \\cdot (-3) = -9$." },
+                    { text: "$ -21 $", correct: false, rationale: "Hai sciolto la parentesi in modo errato." },
+                    { text: "$ -15 $", correct: false, rationale: "Calcolo errato dei termini." }
+                ]
+            },
+            {
+                category: "Confronto",
+                question: "Quale affermazione è corretta?",
+                options: [
+                    { text: "$ -10 < -1 $", correct: true, rationale: "Più un numero negativo è 'grande' in valore assoluto, più è piccolo." },
+                    { text: "$ -10 > 0 $", correct: false, rationale: "I negativi sono sempre minori dello zero." },
+                    { text: "$ -5 > -2 $", correct: false, rationale: "$-5$ è minore di $-2$ perché è più a sinistra." }
+                ]
+            },
+            {
+                category: "Potenze",
+                question: "Valore di $ \\left( -\\frac{7}{4} \\right)^0 $ :",
+                options: [
+                    { text: "$ 1 $", correct: true, rationale: "Qualsiasi numero (tranne zero) elevato a zero è 1." },
+                    { text: "$ 0 $", correct: false, rationale: "Errore comune: elevando a zero non si ottiene zero." },
+                    { text: "$ -\\frac{7}{4} $", correct: false, rationale: "L'esponente zero trasforma la base." }
+                ]
+            },
+            {
+                category: "Moltiplicazione",
+                question: "Calcola $ (-3) \\cdot (+2) \\cdot (-1) $ :",
+                options: [
+                    { text: "$ +6 $", correct: true, rationale: "Numero pari di segni meno = risultato positivo." },
+                    { text: "$ -6 $", correct: false, rationale: "Hai contato male i segni negativi." },
+                    { text: "$ +5 $", correct: false, rationale: "Hai sommato invece di moltiplicare." }
+                ]
+            },
+            {
+                category: "Frazioni",
+                question: "Calcola $ \\frac{1}{4} - \\frac{1}{2} $ :",
+                options: [
+                    { text: "$ -\\frac{1}{4} $", correct: true, rationale: "m.c.m. 4: $1/4 - 2/4 = -1/4$." },
+                    { text: "$ -\\frac{1}{2} $", correct: false, rationale: "Risultato errato." },
+                    { text: "$ -\\frac{3}{4} $", correct: false, rationale: "Hai sommato i numeratori invece di sottrarli." }
+                ]
+            },
+            {
+                category: "Potenze",
+                question: "Quanto vale $ 0^4 $ ?",
+                options: [
+                    { text: "$ 0 $", correct: true, rationale: "Zero elevato a potenza positiva è sempre zero." },
+                    { text: "$ 1 $", correct: false, rationale: "Solo se l'esponente fosse stato zero." },
+                    { text: "$ 4 $", correct: false, rationale: "Hai scambiato base con esponente." }
+                ]
+            },
+            {
+                category: "Espressione Potenze",
+                question: "Risolvi $ [ (-2)^2 ]^2 : (-2)^2 $ :",
+                options: [
+                    { text: "$ +4 $", correct: true, rationale: "$(-2)^4 : (-2)^2 = (-2)^2 = 4$." },
+                    { text: "$ +16 $", correct: false, rationale: "Hai ignorato l'ultima divisione." },
+                    { text: "$ -4 $", correct: false, rationale: "L'esponente finale è pari, segno deve essere più." }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function updateMath() {
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        // Funzione per mescolare le opzioni (Fisher-Yates shuffle)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function loadQuestion() {
+            answered = false;
+            const q = questions[currentQuestion];
+            
+            // Creiamo una copia delle opzioni e le mescoliamo
+            const shuffledOptions = shuffleArray([...q.options]);
+            
+            document.getElementById('question-category').innerText = q.category;
+            document.getElementById('question-number').innerText = `Domanda ${currentQuestion + 1} di ${questions.length}`;
+            document.getElementById('question-text').innerHTML = q.question;
+            document.getElementById('feedback-area').classList.add('hidden');
+            
+            const optionsGrid = document.getElementById('options-grid');
+            optionsGrid.innerHTML = '';
+            
+            shuffledOptions.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = "option-card text-left p-5 border-2 border-slate-200 rounded-xl hover:border-indigo-400 hover:bg-indigo-50 transition-all text-xl flex items-center min-h-[70px]";
+                btn.innerHTML = opt.text;
+                // Passiamo l'oggetto opzione completo per controllare la correttezza
+                btn.onclick = () => checkAnswer(opt, btn, shuffledOptions);
+                optionsGrid.appendChild(btn);
+            });
+
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+            
+            updateMath();
+        }
+
+        function checkAnswer(selectedOpt, btn, currentOptions) {
+            if (answered) return;
+            answered = true;
+            
+            const isCorrect = selectedOpt.correct;
+            const feedbackArea = document.getElementById('feedback-area');
+            const feedbackText = document.getElementById('feedback-text');
+            const rationaleText = document.getElementById('rationale-text');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            
+            if (isCorrect) {
+                score++;
+                btn.classList.add('correct');
+                feedbackArea.className = "mt-8 p-6 rounded-xl border-2 bg-emerald-50 border-emerald-200 text-emerald-900";
+                feedbackText.innerText = "Corretto!";
+                feedbackIcon.innerText = "✅";
+            } else {
+                btn.classList.add('incorrect');
+                feedbackArea.className = "mt-8 p-6 rounded-xl border-2 bg-red-50 border-red-200 text-red-900";
+                feedbackText.innerText = "Sbagliato!";
+                feedbackIcon.innerText = "❌";
+                
+                // Mostra la risposta corretta tra le opzioni
+                const buttons = document.getElementById('options-grid').children;
+                currentOptions.forEach((opt, i) => {
+                    if(opt.correct) buttons[i].classList.add('correct');
+                });
+            }
+            
+            rationaleText.innerHTML = `<strong>Spiegazione:</strong> ${selectedOpt.rationale}`;
+            feedbackArea.classList.remove('hidden');
+            updateMath();
+        }
+
+        document.getElementById('next-btn').onclick = () => {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showScore();
+            }
+        };
+
+        function showScore() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('score-screen').classList.remove('hidden');
+            document.getElementById('progress-fill').style.width = `100%`;
+            document.getElementById('final-score').innerText = `${score}/${questions.length}`;
+            
+            const msg = document.getElementById('score-message');
+            if (score === 20) msg.innerText = "Incredibile! Punteggio perfetto!";
+            else if (score >= 15) msg.innerText = "Molto bene! Hai un'ottima padronanza.";
+            else if (score >= 11) msg.innerText = "Sufficiente, ma alcuni concetti vanno rivisti.";
+            else msg.innerText = "Hai bisogno di studiare ancora un po' le regole dei segni.";
+        }
+
+        window.onload = loadQuestion;
+    </script>
+</body>
+</html>
